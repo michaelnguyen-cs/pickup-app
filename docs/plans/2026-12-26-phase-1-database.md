@@ -27,25 +27,25 @@ Files: `README.md`, `package.json`, `vitest.config.mts`, `tests/db/helpers.ts`
 - `db.as(role, userId).query(sql, params)` runs as that person.
 
 ### 2. People and admins
-File: `supabase/migrations/20261226000100_people.sql`
+File: `supabase/migrations/…_people.sql`
 - Tables `sports`, `profiles`, `admins`, `change_log`.
 - `confirm_adult()`. A player can edit only their name, town and sports. Photos stay closed until the app stores its own uploads.
 
 ### 3. Places
-File: `supabase/migrations/20261226000200_places.sql`
+File: `supabase/migrations/…_places.sql`
 - Tables `venues`, `courts`, `gyms`.
 
 ### 4. Schedules and approval
-File: `supabase/migrations/20261226000300_schedules.sql`
+File: `supabase/migrations/…_schedules.sql`
 - Tables `schedule_sources`, `schedule_versions`, `sessions`, `session_exceptions`, `entry_rules`.
 - `publish_schedule_version(version, replaces, confirm_empty)` and `reject_schedule_version(version, reason)`, admins only.
 
 ### 5. Games
-File: `supabase/migrations/20261226000400_games.sql`
+File: `supabase/migrations/…_games.sql`
 - First built with one-off games only. Weekly runs, the waitlist and game-day checks were added with the app.
 
 ### 6. What's on
-File: `supabase/migrations/20261226000500_upcoming_sessions.sql`
+File: `supabase/migrations/…_upcoming_sessions.sql`
 - `upcoming_sessions(from, to, sports, map area, gym)` returns dated sessions with entry rules, source and checked date.
 
 ## Old bugs pinned here
