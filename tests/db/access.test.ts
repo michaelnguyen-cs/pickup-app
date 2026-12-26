@@ -9,10 +9,15 @@ afterEach(() => db.rollback());
 
 // Everything the app may call. Adding a function to the API means adding it here
 // on purpose. This is what would have caught the prototype's admin hole.
-const VISITOR_FUNCTIONS = ['upcoming_sessions'];
+const VISITOR_FUNCTIONS = ['courts_in_view', 'find_places', 'find_towns', 'game_page', 'upcoming_sessions', 'venue_page', 'whats_on'];
+const ADMIN_FUNCTIONS = [ // each one refuses anyone who is not an admin
+  'admin_change_date', 'admin_close_correction', 'admin_close_report', 'admin_home', 'admin_save_draft', 'admin_save_venue',
+  'admin_still_right', 'admin_venue', 'publish_schedule_version', 'reject_schedule_version',
+];
 const PLAYER_FUNCTIONS = [
-  ...VISITOR_FUNCTIONS, 'cancel_game', 'confirm_adult', 'game_roster', 'host_game', 'join_game', 'leave_game', 'my_games',
-  'publish_schedule_version', 'reject_schedule_version', // both refuse anyone who is not an admin
+  ...VISITOR_FUNCTIONS, ...ADMIN_FUNCTIONS, 'block_person', 'cancel_game', 'check_in', 'check_out', 'confirm_adult', 'confirm_game', 'delete_account',
+  'follow', 'host_game', 'join_game', 'leave_game', 'mark_alerts_read', 'my_alerts', 'my_blocks', 'my_follows', 'my_games', 'my_profile', 'post_update',
+  'remove_push_token', 'save_profile', 'save_push_token', 'send_correction', 'send_report', 'stop_run', 'unblock_person',
 ];
 const ADMIN_TABLES = [
   'sports', 'venues', 'courts', 'gyms', 'entry_rules', 'schedule_sources', 'schedule_versions', 'sessions', 'session_exceptions',
@@ -61,7 +66,7 @@ describe('a visitor', () => {
     expect(await db.as('anon').query(`select id from public.sessions`)).toEqual([]);
   });
 
-  it.each(['profiles', 'admins', 'change_log', 'schedule_sources', 'schedule_versions', 'game_players'])('cannot read %s', async (table) => {
+  it.each(['profiles', 'admins', 'change_log', 'schedule_sources', 'schedule_versions', 'games', 'game_players', 'game_updates', 'runs', 'alerts', 'push_tokens', 'check_ins', 'follows', 'corrections', 'blocks', 'reports'])('cannot read %s', async (table) => {
     await expect(db.as('anon').query(`select * from public.${table}`)).rejects.toThrow(/permission denied/);
   });
 });
@@ -89,11 +94,10 @@ describe('a normal player', () => {
     expect(await db.sql(`select to_jsonb(t) as row from public.${table} t order by 1`)).toEqual(before);
   });
 
-  it('is refused on every admin action', async () => {
-    const player = db.as('authenticated', await db.person());
-    const id = '00000000-0000-0000-0000-000000000000';
-    await expect(player.query(`select public.publish_schedule_version($1)`, [id])).rejects.toThrow(/admin_only/);
-    await expect(player.query(`select public.reject_schedule_version($1, 'no')`, [id])).rejects.toThrow(/admin_only/);
+  it.each(ADMIN_FUNCTIONS)('is refused by %s', async (name) => {
+    const [fn] = await db.sql(`select pronargs - pronargdefaults as needed, proargtypes::regtype[]::text[] as types from pg_proc where proname = $1`, [name]);
+    const nothing = fn.types.slice(0, fn.needed).map((type: string) => `null::${type}`).join(', ');
+    await expect(db.as('authenticated', await db.person()).query(`select public.${name}(${nothing})`)).rejects.toThrow(/admin_only/);
   });
 
   it('cannot become an admin', async () => {
@@ -103,21 +107,34 @@ describe('a normal player', () => {
     await expect(player.query(`select * from public.admins`)).rejects.toThrow(/permission denied/);
   });
 
-  it('can edit their own name and sports, but not their age check or suspension', async () => {
+  it('can edit their own name and sports, but not their age check, suspension or photo', async () => {
     const id = await db.person({ adult: false });
     const player = db.as('authenticated', id);
-    await player.query(`update public.profiles set first_name = 'Sam', sports = '{volleyball}' where id = $1`, [id]);
-    expect(await player.query(`select first_name, sports from public.profiles`)).toEqual([{ first_name: 'Sam', sports: ['volleyball'] }]);
-    await expect(player.query(`update public.profiles set adult_confirmed_at = now() where id = $1`, [id])).rejects.toThrow(/permission denied/);
-    await expect(player.query(`update public.profiles set photo_url = 'https://tracker.example/x.png' where id = $1`, [id])).rejects.toThrow(/permission denied/);
-    await expect(player.query(`update public.profiles set suspended_at = null where id = $1`, [id])).rejects.toThrow(/permission denied/);
+    await player.query(`select public.save_profile('Sam', '{volleyball}')`);
+    const [{ me }] = await player.query(`select public.my_profile() as me`);
+    expect(me).toMatchObject({ first_name: 'Sam', sports: ['volleyball'], is_adult: false, is_admin: false });
+    for (const change of ['first_name = $$x$$', 'adult_confirmed_at = now()', 'suspended_at = null', 'photo_url = $$https://tracker.example/x.png$$']) {
+      await expect(player.query(`update public.profiles set ${change}`)).rejects.toThrow(/permission denied/);
+    }
+  });
+
+  it.each(['call me 978-555-0100', 'join discord.gg/abc', 'insta @hoops', 'www.spam.example'])('cannot put contact details in public text: %s', async (text) => {
+    const player = db.as('authenticated', await db.person());
+    await expect(player.query(`select public.save_profile($1)`, [text])).rejects.toThrow(/no_contact_details/);
+  });
+
+  it('cannot use a blocked word, but can use words that contain it', async () => {
+    await db.sql(`insert into private.blocked_words values ('darn')`);
+    const player = db.as('authenticated', await db.person());
+    await expect(player.query(`select public.save_profile('Darn it')`)).rejects.toThrow(/blocked_words/);
+    await player.query(`select public.save_profile('Darnell')`);
   });
 
   it("cannot read or change anyone else's profile", async () => {
     const other = await db.person({ name: 'Private' });
     const player = db.as('authenticated', await db.person());
     expect(await player.query(`select * from public.profiles where id = $1`, [other])).toEqual([]);
-    await player.query(`update public.profiles set first_name = 'Hacked' where id = $1`, [other]);
+    await expect(player.query(`update public.profiles set first_name = 'Hacked' where id = $1`, [other])).rejects.toThrow(/permission denied/);
     expect(await db.sql(`select first_name from public.profiles where id = $1`, [other])).toEqual([{ first_name: 'Private' }]);
   });
 
