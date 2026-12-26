@@ -205,6 +205,14 @@ describe('blocking and reporting', () => {
 });
 
 describe('deleting an account', () => {
+  it('still accepts a report about a host who has left', async () => {
+    const [h, a] = [await db.person(), await db.person()];
+    const game = await host(h, await db.venue());
+    await call(h, 'delete_account');
+    await call(a, 'send_report', { p_game_id: game, p_reason: 'unsafe', p_block: true });
+    expect(await db.sql(`select reason, person_id from public.reports`)).toEqual([{ reason: 'unsafe', person_id: null }]);
+  });
+
   it('calls off hosted games, frees spots and removes everything personal', async () => {
     const [leaver, other, waiter] = [await db.person({ name: 'Leaver' }), await db.person(), await db.person()];
     const venue = await db.venue();

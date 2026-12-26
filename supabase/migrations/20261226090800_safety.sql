@@ -90,7 +90,7 @@ begin
   if p_player_id is not null and person is null then raise exception 'player_not_found'; end if;
   if (select count(*) from public.reports where reporter_id = auth.uid() and created_at > now() - interval '1 day') >= 10 then raise exception 'too_many_reports'; end if;
   insert into public.reports (reporter_id, person_id, game_id, reason, note) values (auth.uid(), person, p_game_id, p_reason, nullif(trim(p_note), ''));
-  if p_block then perform private.block(person); end if;
+  if p_block and person is not null then perform private.block(person); end if;
 end $$;
 
 /* Calls off what they host, frees their spots, then removes the account and everything personal. */
