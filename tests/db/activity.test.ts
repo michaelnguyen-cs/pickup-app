@@ -261,3 +261,22 @@ describe('the admin page', () => {
       { sport: 'basketball', source: 'osm', court_count: 1 }, { sport: 'volleyball', source: 'manual', court_count: null }]);
   });
 });
+
+describe('loading courts from OpenStreetMap', () => {
+  const place = { source_id: 'way/9', name: 'Mill Park', kind: 'park', town: 'Andover', state: 'MA', latitude: 42.655, longitude: -71.145, is_indoor: null, hosting_allowed: true, courts: [{ sport: 'basketball', court_count: 2, surface: null, has_lights: null }] };
+  const load = (places: unknown[]) => db.as('service_role').query(`select * from public.import_courts($1)`, [JSON.stringify(places)]).then((r) => r[0]);
+
+  it('adds nothing the second time, and keeps what an admin changed', async () => {
+    expect(await load([place])).toMatchObject({ added: 1, already_here: 0, courts_added: 1 });
+    await db.sql(`update public.venues set name = 'Better Name', status = 'hidden'`);
+    expect(await load([{ ...place, courts: [...place.courts, { sport: 'pickleball', court_count: 1 }] }])).toMatchObject({ added: 0, already_here: 1, courts_added: 1 });
+    expect(await db.sql(`select name, status from public.venues`)).toEqual([{ name: 'Better Name', status: 'hidden' }]);
+  });
+  it('skips a spot where we already entered a place by hand', async () => {
+    await db.venue({ name: 'Ours', latitude: 42.6551, longitude: -71.145 });
+    expect(await load([place])).toMatchObject({ added: 0, too_close: [{ osm: 'Mill Park', ours: 'Ours' }] });
+  });
+  it('is closed to everyone but the server', async () => {
+    await expect(db.as('authenticated', await db.person({ admin: true })).query(`select public.import_courts('[]')`)).rejects.toThrow(/permission denied/);
+  });
+});

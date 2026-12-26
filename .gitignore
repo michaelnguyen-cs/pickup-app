@@ -6,6 +6,7 @@ node_modules/
 # Expo
 .expo/
 dist/
+dist-local/
 web-build/
 expo-env.d.ts
 
@@ -47,3 +48,6 @@ scripts/output/
 
 # local handoff notes (never commit)
 HANDOFF.md
+
+# Copied from maplibre-gl when packages install
+public/maplibre-gl-worker.mjs

@@ -38,12 +38,16 @@ async function callFunction(db: TestDb, name: string, args: Json, who: Json | nu
   const list = given.map((key, i) => `${key} => $${i + 1}::${fn.types[fn.names.indexOf(key)]}`).join(', ');
   const values = given.map((key) => (fn.types[fn.names.indexOf(key)] === 'jsonb' ? JSON.stringify(args[key]) : args[key]));
   try {
-    const rows = await db.pg.transaction(async (tx) => {
+    // The database writes the JSON itself, like Supabase, so dates and numbers look the same.
+    const result = await db.pg.transaction(async (tx) => {
       await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(who ? { sub: who.sub } : {})]);
       await tx.exec(`set local role ${who ? 'authenticated' : 'anon'}`);
-      return (await tx.query<Json>(`select ${fn.proretset ? '*' : ''} ${fn.proretset ? 'from' : ''} public.${name}(${list})`, values)).rows;
+      const { rows } = await tx.query<Json>(fn.proretset
+        ? `select coalesce(jsonb_agg(to_jsonb(t)), '[]') as result from public.${name}(${list}) t`
+        : fn.returns === 'void' ? `select null as result from (select public.${name}(${list})) t` : `select to_jsonb(public.${name}(${list})) as result`, values);
+      return rows[0].result;
     });
-    return { status: 200, body: fn.proretset ? rows : rows[0]?.[name] ?? null };
+    return { status: 200, body: result };
   } catch (error) {
     return { status: 400, body: { code: 'P0001', message: (error as Error).message } };
   }

@@ -15,20 +15,23 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Pick-Up uses your location to show nearby sports venues and pickup games."
+          "locationWhenInUsePermission": "Pick-Up uses your location to find games near you and to check that you are at the court when you check in. It is never saved."
         }
       ],
       "expo-font",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-notifications",
+      "@maplibre/maplibre-react-native"
     ],
     "ios": {
-      "supportsTablet": true,
+      "bundleIdentifier": "com.michaelnguyen.pickup",
+      "supportsTablet": false,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Pick-Up uses your location to show nearby sports venues and pickup games.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Pick-Up uses your location to show nearby sports venues and pickup games."
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
+      "package": "com.michaelnguyen.pickup",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -37,10 +40,16 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
       ],
-      "predictiveBackGestureEnabled": false
+      "blockedPermissions": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "Pick-Up"
+    },
+    "scheme": "pickup"
   }
 }

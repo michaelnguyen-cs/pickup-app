@@ -1,44 +1,22 @@
-// Pick-Up — Sports Discovery App
-// Entry point: mounts gesture handler, safe area provider, and navigation
-//
-// react-native-gesture-handler MUST be imported first (before everything else)
-// react-native-reanimated MUST be the Babel plugin (see babel.config.js)
-
-import 'react-native-gesture-handler';
-import React from 'react';
+import { useEffect } from 'react';
+import { Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold } from '@expo-google-fonts/barlow';
+import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-
-import { AppNavigator } from './src/navigation/AppNavigator';
-import { LocationProvider } from './src/context/LocationContext';
-import { SavedProvider } from './src/context/SavedContext';
-import { PrefsProvider } from './src/context/PrefsContext';
-import { AuthProvider } from './src/context/AuthContext';
-import { MapFocusProvider } from './src/context/MapFocusContext';
-import { ActiveRunProvider } from './src/context/ActiveRunContext';
+import { onPushTap } from './src/lib/push';
+import { Navigation } from './src/navigation';
+import { AreaProvider } from './src/state/area';
+import { nav, SessionProvider } from './src/state/session';
 
 export default function App() {
+  const [fonts, failed] = useFonts({ Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold, BarlowCondensed_600SemiBold, BarlowCondensed_700Bold });
+  useEffect(() => onPushTap((id) => { if (nav.isReady()) nav.navigate('Game', { id }); }), []);
+  if (!fonts && !failed) return null;
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <LocationProvider>
-          {/* AuthProvider wraps everything that needs to know the current user.
-              It must be outside AppNavigator so the navigator can read auth state. */}
-          <AuthProvider>
-            <SavedProvider>
-              <PrefsProvider>
-                <MapFocusProvider>
-                  <ActiveRunProvider>
-                    <StatusBar style="light" />
-                    <AppNavigator />
-                  </ActiveRunProvider>
-                </MapFocusProvider>
-              </PrefsProvider>
-            </SavedProvider>
-          </AuthProvider>
-        </LocationProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      <SessionProvider><AreaProvider><Navigation /></AreaProvider></SessionProvider>
+    </SafeAreaProvider>
   );
 }

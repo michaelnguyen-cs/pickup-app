@@ -16,7 +16,7 @@ export function ItemRow({ item, onPress, meters, selected, showPlace = true }: {
   const [time, half] = clock(item.starts_at, item.time_zone);
   const facts = item.kind === 'game' ? [spots(item.players_in!, item.player_limit!), LEVEL_NAME[item.level!], item.price_cents === null ? null : priceOf(item.price_cents)].filter(Boolean).join(', ')
     : item.kind === 'court' ? 'Nothing posted, but people have checked in' : entryLine(item);
-  const warning = item.reported_closed ? 'Players say it’s closed today' : item.call_ahead ? `Call ahead: ${item.call_ahead}` : item.needs_recheck ? 'Not checked recently' : null;
+  const warning = item.reported_closed ? 'Players say it’s closed today' : item.call_ahead ? `${item.call_ahead}, so call ahead` : item.needs_recheck ? 'Not checked recently' : null;
   const name = itemName(item);
   return (
     <Pressable accessibilityRole="button" onPress={onPress}

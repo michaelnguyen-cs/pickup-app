@@ -7,7 +7,7 @@ export type Pin =
   | { type: 'court'; key: string; latitude: number; longitude: number; label: string };
 
 export const RANK: State[] = ['live', 'confirmed', 'scheduled', 'planned'];
-export const TOWN_ZOOM = 10; // farther out than this, pins group by town
+export const TOWN_ZOOM = 9; // farther out than this, pins group by town
 export const COURT_ZOOM = 13; // closer than this, empty courts show too
 const MOST_PINS = 40;
 

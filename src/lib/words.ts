@@ -38,7 +38,7 @@ export function spots(playersIn: number, limit: number): string {
   const left = limit - playersIn;
   return left <= 0 ? 'Full' : left === 1 ? '1 spot left' : `${left} spots left`;
 }
-export const miles = (meters: number) => { const m = meters / 1609.34; return m < 0.1 ? 'Here' : `${m < 10 ? m.toFixed(1) : Math.round(m)} mi`; };
+export const miles = (meters: number) => { const m = meters / 1609.34; return m < 0.1 ? 'right here' : `${m < 10 ? m.toFixed(1) : Math.round(m)} mi`; };
 
 const ERRORS: Record<string, string> = {
   not_signed_in: 'Sign in first.', adult_confirmation_needed: 'Confirm that you’re 18 or over first.', account_suspended: 'This account is suspended. Email us if you think that’s a mistake.',
