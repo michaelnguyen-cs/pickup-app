@@ -12,9 +12,9 @@ The `rebuild` branch is replacing an earlier prototype. It is not released.
 | --- | --- |
 | Database, access rules and gym sessions | New, tested |
 | App screens in `src/` | Still the prototype. They expect the old database and will be replaced. |
-| Court import, schedule reader, share page | Not built yet |
+| Court import, schedule reader, share page, reporting | Not built yet |
 
-The prototype is kept under the tag `v1-prototype`. It had known problems: reports were never sent, hosted games could not be seen or joined by others, and a late database change removed the admin check on publishing schedules. The rebuild has a test for each.
+The prototype is kept under the tag `v1-prototype`. It had known problems: reports were never sent, hosted games could not be seen or joined by others, and a late database change removed the admin check on publishing schedules. The new database fixes the last two, with tests. Reporting is not rebuilt yet.
 
 ## How the data stays trustworthy
 
