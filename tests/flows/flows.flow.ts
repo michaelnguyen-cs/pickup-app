@@ -245,7 +245,7 @@ describe('keeping schedules right', () => {
     await admin.tap('Add a place');
     await admin.fill('Name', 'Flow Y');
     await admin.fill('Town', 'Andover');
-    await admin.fill('Map position', '42.66, -71.14');
+    await admin.fill('Map position', '42.64, -71.20');
     await admin.page.getByRole('radio', { name: 'Open to anyone' }).click();
     await admin.tap('Save place');
     await admin.tap('Enter the schedule');
@@ -267,9 +267,8 @@ describe('keeping schedules right', () => {
     await admin.sees(/^Published, /);
     await player.go('/');
     await player.page.getByRole('radio', { name: 'Next 7 days' }).click();
-    const row = player.page.getByRole('button', { name: /Open volleyball.*Flow Y/ });
-    await expect.poll(async () => { await player.page.mouse.move(195, 700); await player.page.mouse.wheel(0, 300); return row.count(); }, { timeout: 15_000 }).toBeGreaterThan(0);
-    await row.first().click();
+    await player.tap(/^Flow Y, scheduled/); // the pin brings its row into view
+    await player.tap(/Open volleyball.*Flow Y/);
     await player.sees('Open to anyone');
     await player.sees('Price not confirmed');
     await player.tap('It’s closed, or something’s wrong');
