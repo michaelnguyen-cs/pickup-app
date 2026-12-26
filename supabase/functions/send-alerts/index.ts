@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   let sent = 0;
   for (let i = 0; i < messages.length; i += 100) { // the most Expo takes at once
     const batch = messages.slice(i, i + 100);
-    const res = await fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(batch) });
+    const res = await fetch(Deno.env.get('PUSH_URL') ?? 'https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(batch) });
     if (!res.ok) { console.error('Expo said', res.status, await res.text()); continue; }
     const { data } = await res.json();
     data.forEach((ticket: { status: string; details?: { error?: string } }, n: number) => {

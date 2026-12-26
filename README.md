@@ -2,50 +2,65 @@
 
 Find a game. Show up. Play.
 
-Pick-Up is a mobile app that shows where you can play pickup basketball, volleyball and pickleball today: checked open gym times, entry rules, and games hosted by other players. It launches first in one part of Massachusetts.
+Pick-Up shows where you can play pickup basketball, volleyball and pickleball: checked open gym times, who can get in and what it costs, and games hosted by other players. It launches first in one part of Massachusetts.
 
-## Status: being rebuilt
+## Status
 
-The `rebuild` branch is replacing an earlier prototype. It is not released.
+Not released. The `rebuild` branch replaces an earlier prototype, which is kept under the tag `v1-prototype`.
 
 | Part | State |
 | --- | --- |
-| Database, access rules and gym sessions | New, tested |
-| App screens in `src/` | Still the prototype. They expect the old database and will be replaced. |
-| Court import, schedule reader, share page, reporting | Not built yet |
+| Database, access rules, alerts and timers | Built, tested |
+| App for iPhone, Android and the web | Built. Tested in a browser, not yet on phones |
+| Admin pages for places, schedules, corrections and reports | Built, tested |
+| Court import from OpenStreetMap | Built. Not yet run on real data |
+| Reading gym schedules automatically | Not built. An admin types them in |
 
-The prototype is kept under the tag `v1-prototype`. It had known problems: reports were never sent, hosted games could not be seen or joined by others, and a late database change removed the admin check on publishing schedules. The new database fixes the last two, with tests. Reporting is not rebuilt yet.
+## How it stays trustworthy
 
-## How the data stays trustworthy
+- **Nothing goes public unchecked.** A gym schedule is a draft until an admin publishes it.
+- **Every session has a source and a checked date.** It is flagged after 21 days without a check and hidden after 45.
+- **Unknown is shown as unknown.** A missing price is never shown as free.
+- **"Live" needs proof.** At least two people have checked in within 150 meters in the last 90 minutes. Locations are checked and never stored.
+- **Times follow the place's clock.** A 7 p.m. run stays at 7 p.m. when daylight saving changes.
+- **The database enforces the rules, not the app.** The app can only call functions, and each one checks who is asking.
 
-- **Nothing goes public unchecked.** Schedules read by software are drafts until an admin approves them.
-- **Every session has a source and a checked date.** The database refuses to publish one without them, flags it after 21 days and hides it after 45.
-- **Unknown is shown as unknown.** A missing price is never displayed as free.
-- **Times follow the gym's clock.** A 7 p.m. session stays at 7 p.m. when daylight saving changes.
-- **The database enforces the rules, not the app.** Players cannot write games directly. They go through functions that check age, suspension, venue and limits.
+## Try it on your computer
 
-## Project layout
-
-| Folder | What it holds |
-| --- | --- |
-| `src/` | The Expo app (React Native, TypeScript) |
-| `supabase/migrations/` | The database, one file per step, applied in order |
-| `tests/db/` | Tests that run every migration on an in-memory Postgres |
-| `scripts/` | The prototype's venue import, to be replaced |
-| `docs/plans/` | The coding plan for each piece of work |
-
-## Running the tests
-
-You need Node 22 or newer. Docker is not needed.
+You need Node 22 or newer. Nothing online is needed except map tiles.
 
 ```bash
 npm install
-npm test            # database rules and session times
+npm run local        # a local database with made-up games, in one window
+npm run web:local    # the app, in another window
+```
+
+Sign in with any email and the code `123456`. Use `admin@demo.test` to see the admin pages.
+
+## Tests
+
+```bash
+npm test             # database rules, times, wording, map pins and court import
+npm run test:flows   # full flows in a real browser, needs Google Chrome
 npm run typecheck
 ```
 
+## Layout
+
+| Folder | What it holds |
+| --- | --- |
+| `src/` | The app (Expo, React Native, TypeScript) |
+| `supabase/migrations/` | The database, one file per step, applied in order |
+| `supabase/functions/` | The sender for phone alerts |
+| `api/` | Link previews for shared games |
+| `scripts/` | The court import |
+| `tests/` | Database, app and browser tests, and the local server |
+| `docs/` | Setup steps and coding plans |
+
+To put it online, follow [docs/setup.md](docs/setup.md).
+
 ## Credits
 
-Court locations will come from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, under the Open Database License.
+Court locations and map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the Open Database License. Map tiles by [OpenFreeMap](https://openfreemap.org).
 
 Built with Claude Code. Product, data and testing by Michael Nguyen.

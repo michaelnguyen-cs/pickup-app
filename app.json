@@ -15,7 +15,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Pick-Up uses your location to find games near you and to check that you are at the court when you check in. It is never saved."
+          "locationWhenInUsePermission": "Pick-Up uses your location to find games near you and to check that you are at the court when you check in. It is never saved.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
         }
       ],
       "expo-font",

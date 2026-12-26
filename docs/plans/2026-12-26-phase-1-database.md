@@ -42,9 +42,7 @@ File: `supabase/migrations/20261226000300_schedules.sql`
 
 ### 5. Games
 File: `supabase/migrations/20261226000400_games.sql`
-- Tables `games`, `game_players`.
-- `host_game`, `cancel_game`, `join_game`, `leave_game`, `my_games`, `game_roster`.
-- Weekly runs, waitlists and confirmations are Phase 3.
+- First built with one-off games only. Weekly runs, the waitlist and game-day checks were added with the app.
 
 ### 6. What's on
 File: `supabase/migrations/20261226000500_upcoming_sessions.sql`
@@ -79,12 +77,6 @@ File: `supabase/migrations/20261226000500_upcoming_sessions.sql`
 | Cancelled sessions are left out of the list | Simplest honest result | Players see nothing instead of "cancelled today" |
 | Deleting an account leaves its hosted games with no host | Players still need to see the game | Phase 4.2 has to cancel or hand over those games |
 
-## Left for later
-
-- `upcoming_sessions` returns at most 200 rows and does not say when it stops early. The weekly list (1.5) has to ask by town or map area.
-- Two people taking the last spot at the same moment is prevented by a row lock, but the in-memory database cannot test it. Check it on the Supabase test project.
-- There is no limit yet on how many games one person can host.
-
 ## Where it has been applied
 
-The Supabase test project `pickup-test` has files 1 to 3. Files 4 and 5 are waiting for approval. Supabase gives each file its own version number, so rename all five local files to match once the last two are in.
+The Supabase test project `pickup-test` has files 1 to 3. The rest wait for approval. Later work and decisions are in [2026-12-26-app.md](2026-12-26-app.md).
