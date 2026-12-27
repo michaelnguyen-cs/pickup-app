@@ -16,14 +16,18 @@ npx supabase db push
 
 ## 2. Sign-in codes
 
-In Supabase, open **Authentication, Emails**. In both **Confirm signup** and **Magic Link**, replace the body with:
+Supabase locks its email templates until you connect your own sender, so do that first. A personal Gmail account is free and enough for testing.
+
+1. Turn on 2-Step Verification for the Gmail account, then create an app password at https://myaccount.google.com/apppasswords.
+2. In Supabase, open **Authentication, Emails, SMTP Settings** and turn on custom SMTP. Host `smtp.gmail.com`, port `465`, username and sender email are the Gmail address, password is the app password without spaces.
+3. In both the **Confirm sign up** and **Magic link** templates, choose **Source** and replace the body with:
 
 ```html
 <p>Your Pick-Up code is <strong>{{ .Token }}</strong></p>
 <p>If you didn't ask for it, ignore this email.</p>
 ```
 
-Supabase's built-in email only reaches people on your Supabase team. Before anyone else tests, add your own sender under **Authentication, Emails, SMTP Settings**.
+Before launch, switch to an email service that sends from your own domain.
 
 *Worked if* you sign in to the app with a code from your email.
 
