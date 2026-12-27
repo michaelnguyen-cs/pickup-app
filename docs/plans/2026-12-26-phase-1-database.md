@@ -79,4 +79,4 @@ File: `supabase/migrations/…_upcoming_sessions.sql`
 
 ## Where it has been applied
 
-The Supabase test project `pickup-test` has files 1 to 3. The rest wait for approval. Later work and decisions are in [2026-12-26-app.md](2026-12-26-app.md).
+The Supabase test project `pickup-test` has files 1 to 7. Files 8 to 11 wait for approval. Later work and decisions are in [2026-12-26-app.md](2026-12-26-app.md).
